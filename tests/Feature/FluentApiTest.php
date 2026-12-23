@@ -1,15 +1,15 @@
 <?php
 
+use BoardDocsScraper\Pdf\TcpdfDocument;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
-use setasign\Fpdi\Tcpdf\Fpdi;
 
 /**
  * Build a tiny one-page PDF to stand in for a downloaded attachment.
  */
 function samplePdf(string $text = 'Attachment content'): string
 {
-    $pdf = new Fpdi('P', 'mm', 'LETTER');
+    $pdf = new TcpdfDocument('P', 'mm', 'LETTER');
     $pdf->setPrintHeader(false);
     $pdf->setPrintFooter(false);
     $pdf->AddPage();

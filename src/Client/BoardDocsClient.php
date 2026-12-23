@@ -216,7 +216,7 @@ class BoardDocsClient
     /**
      * Stream a download straight to disk instead of buffering it in memory,
      * so large attachments do not add their full size to the PHP heap on top
-     * of what TCPDF/FPDI already hold while assembling the merged PDF.
+     * of what TCPDF already holds while assembling the merged PDF.
      *
      * @return int  bytes written
      */

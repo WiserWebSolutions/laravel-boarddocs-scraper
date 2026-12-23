@@ -201,7 +201,7 @@ class BuildCommand extends Command
 
     /**
      * Raise PHP's memory_limit for this build. PDF assembly holds every
-     * attachment's bytes in memory while TCPDF/FPDI buffer the merged document,
+     * attachment's bytes in memory while TCPDF buffers the merged document,
      * so the default 128M is easily exhausted. Only ever raises the ceiling so
      * an already-generous environment limit is never reduced.
      */

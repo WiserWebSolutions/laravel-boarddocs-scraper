@@ -8,12 +8,11 @@ use BoardDocsScraper\Pdf\Assembler;
 use BoardDocsScraper\Pdf\MeetingDocument;
 use BoardDocsScraper\Pdf\PdfEngine;
 use BoardDocsScraper\Pdf\RenderedPdf;
-use setasign\Fpdi\PdfParser\StreamReader;
 use Spatie\Browsershot\Browsershot;
 
 /**
  * Optional engine: renders the agenda with headless Chrome (spatie/browsershot)
- * for higher HTML/CSS fidelity, then merges attachment PDFs with FPDI.
+ * for higher HTML/CSS fidelity, then merges attachment PDFs with TCPDF.
  *
  * Note: this engine does NOT rewrite remote BoardDocs links into internal
  * anchors — that requires the tcpdf engine. Attachments are still merged inline
@@ -44,21 +43,14 @@ class BrowsershotEngine implements PdfEngine
             $agendaBytes = $this->renderAgenda($document);
 
             $pdf = Assembler::newPdf($document);
-            $count = $pdf->setSourceFile(StreamReader::createByString($agendaBytes));
-            for ($p = 1; $p <= $count; $p++) {
-                $tpl = $pdf->importPage($p);
-                $size = $pdf->getTemplateSize($tpl);
-                $orient = ($size['width'] ?? 0) > ($size['height'] ?? 0) ? 'L' : 'P';
-                $pdf->AddPage($orient, [$size['width'], $size['height']]);
-                $pdf->useTemplate($tpl);
-            }
+            $pdf->appendPdf($agendaBytes);
             $pdf->Bookmark('Agenda', 0, 0, 1);
 
             $toc = [['title' => 'Agenda', 'page' => 1]];
 
             if ($document->selfContained() && ! empty($saved)) {
-                $info = Assembler::probe($saved);
-                [, $attachmentToc] = Assembler::append($pdf, $saved, $info, $document->embedNonPdf());
+                $pages = Assembler::prepare($pdf, $saved);
+                [, $attachmentToc] = Assembler::append($pdf, $saved, $pages, $document->embedNonPdf());
                 $toc = array_merge($toc, $attachmentToc);
             }
 

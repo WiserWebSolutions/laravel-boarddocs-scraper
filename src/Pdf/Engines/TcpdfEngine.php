@@ -11,7 +11,7 @@ use BoardDocsScraper\Pdf\RenderedPdf;
 
 /**
  * Default engine: renders the agenda with TCPDF's writeHTML, merges attachment
- * PDFs with FPDI, and rewrites remote BoardDocs links into internal PDF page
+ * PDFs with TCPDF, and rewrites remote BoardDocs links into internal PDF page
  * links. This is the only engine that can perform the link remap in pure PHP.
  *
  * Strategy: the agenda's page count depends only on the agenda HTML (not on the
@@ -36,11 +36,10 @@ class TcpdfEngine implements PdfEngine
             // (1) Agenda page count (layout is independent of link href values).
             $agendaPages = $this->agendaPageCount($document, $cleanAgenda, $styleBlock);
 
-            // (2) Probe attachments and predict their destination pages.
-            $info = ($document->selfContained() && ! empty($saved)) ? Assembler::probe($saved) : [];
-            $predicted = ! empty($info)
-                ? Assembler::predictPages($agendaPages, $saved, $info, $document->embedNonPdf())
-                : [];
+            // (2) Prepare the imports on the final document and predict destinations.
+            $pdf = Assembler::newPdf($document);
+            $pages = $document->selfContained() ? Assembler::prepare($pdf, $saved) : [];
+            $predicted = Assembler::predictPages($agendaPages, $pages, $document->embedNonPdf());
 
             // (3) Rewrite BoardDocs links to internal page anchors.
             $agendaFragment = $cleanAgenda;
@@ -54,8 +53,7 @@ class TcpdfEngine implements PdfEngine
                 );
             }
 
-            // (4) Render for real.
-            $pdf = Assembler::newPdf($document);
+            // (4) Render the agenda and place the prepared pages.
             $pdf->AddPage();
             $pdf->writeHTML($styleBlock."\n".$agendaFragment, true, false, true, false, '');
             $pdf->Bookmark('Agenda', 0, 0, 1);
@@ -63,7 +61,7 @@ class TcpdfEngine implements PdfEngine
             $toc = [['title' => 'Agenda', 'page' => 1]];
 
             if ($document->selfContained() && ! empty($saved)) {
-                [, $attachmentToc] = Assembler::append($pdf, $saved, $info, $document->embedNonPdf());
+                [, $attachmentToc] = Assembler::append($pdf, $saved, $pages, $document->embedNonPdf());
                 $toc = array_merge($toc, $attachmentToc);
             }
 

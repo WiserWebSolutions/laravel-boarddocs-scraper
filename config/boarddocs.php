@@ -176,7 +176,7 @@ return [
     |
     | memory_limit raises PHP's memory_limit for the duration of a scan.
     | Assembling a self-contained PDF holds every attachment's bytes in memory
-    | while TCPDF/FPDI buffer the merged document, which easily exceeds the
+    | while TCPDF buffers the merged document, which easily exceeds the
     | default 128M on real meetings. Accepts any ini shorthand ("512M", "1G")
     | or "-1" for unlimited; the scan only ever raises, never lowers, the limit.
     |

@@ -27,7 +27,7 @@ BoardDocs()->site('pa/phoe')
 
 - PHP 8.2+
 - Laravel 11, 12, or 13
-- `tecnickcom/tcpdf` + `setasign/fpdi` (installed automatically) for PDF assembly
+- TCPDF 7.0.35 or later in the 7.x series, installed automatically by Composer
 
 ## Installation
 
@@ -110,6 +110,12 @@ $client->downloadToFile($fileUrl, $destinationPath);    // streamed to disk inst
 ```
 
 ## Self-contained meeting PDFs
+
+Both engines use TCPDF 7 to import PDF pages. The package includes the metrics
+for the 14 standard PDF fonts. Rendering works offline without a font build,
+a writable vendor directory, or changes to your application's `K_PATH_FONTS`.
+When upgrading from TCPDF 6, allow Composer to update dependencies with
+`composer update wiserwebsolutions/laravel-boarddocs-scraper -W`.
 
 With `self_contained` enabled (default), each meeting PDF contains the printed agenda
 followed by every PDF attachment merged inline, one **bookmark per attachment**, and

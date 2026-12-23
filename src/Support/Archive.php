@@ -141,10 +141,8 @@ class Archive
     }
 
     /**
-     * Copy the archived attachment bytes to a real filesystem path so PDF
-     * assembly (which needs an on-disk file for Fpdi::setSourceFile) can use
-     * it exactly like a freshly downloaded attachment. Returns false without
-     * writing anything if the file isn't archived.
+     * Copy the archived attachment to a local file so TCPDF can import or
+     * embed it. Returns false without writing if the file isn't archived.
      */
     public function copyAttachmentTo(string $site, string $committeeName, string $date, string $bookmark, string $destination): bool
     {
