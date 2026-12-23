@@ -31,11 +31,8 @@ return [
     'http' => [
         'timeout' => (int) env('BOARDDOCS_HTTP_TIMEOUT', 120),
         'request_delay' => (float) env('BOARDDOCS_REQUEST_DELAY', 0.25),
-        'user_agent' => env(
-            'BOARDDOCS_USER_AGENT',
-            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 '.
-            '(KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36'
-        ),
+        'user_agent' => env('BOARDDOCS_USER_AGENT'),
+        'contact_email' => env('BOARDDOCS_CONTACT_EMAIL'),
 
         // When enabled, every outbound request/response is logged (method,
         // URL, status, elapsed time, and response headers/body) so a scan

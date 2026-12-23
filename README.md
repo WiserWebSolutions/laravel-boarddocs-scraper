@@ -42,6 +42,22 @@ Set your default site in `.env`:
 BOARDDOCS_SITE="pa/phoe"
 ```
 
+## Request identification
+
+BoardDocs requests and attachments send a `User-Agent` such as
+`Laravel-BoardDocs-Scraper/3.7.0 (+https://github.com/WiserWebSolutions/laravel-boarddocs-scraper)`.
+The version comes from Composer and falls back to `dev` for untagged builds.
+To identify your application, set either or both optional values in `.env`.
+
+```dotenv
+BOARDDOCS_USER_AGENT="MyApp/1.0 (+https://example.com)"
+BOARDDOCS_CONTACT_EMAIL=data@example.com
+```
+
+The user agent replaces the default. Only a valid, explicitly configured email is sent
+as `From`. Use a public contact address suitable for the receiving sites and their logs.
+If you published the configuration, merge the new `user_agent` and `contact_email` entries under `boarddocs.http`.
+
 ## The fluent API
 
 The `BoardDocs()` helper (or the `BoardDocs` facade) is the entry point. Committee and

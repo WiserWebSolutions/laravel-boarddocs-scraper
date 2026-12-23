@@ -69,6 +69,10 @@ it('walks the fluent chain to committees, meetings, and agenda items', function 
 
     $committees = BoardDocs()->site('pa/phoe')->committees();
     expect($committees)->toHaveCount(1);
+    Http::assertSent(fn ($request) => str_starts_with($request->header('User-Agent')[0] ?? '', 'Laravel-BoardDocs-Scraper/')
+        && str_ends_with($request->header('User-Agent')[0], ' (+https://github.com/WiserWebSolutions/laravel-boarddocs-scraper)')
+        && ! $request->hasHeader('From')
+    );
 
     $committee = $committees->first();
     expect($committee->name)->toBe('Board of School Directors');
@@ -80,6 +84,19 @@ it('walks the fluent chain to committees, meetings, and agenda items', function 
 
     $items = $committee->latest()->agenda()->items();
     expect($items->first()->subject())->toBe('Call to Order');
+});
+
+it('uses the configured public identity on BoardDocs requests', function () {
+    config([
+        'boarddocs.http.user_agent' => 'Example/1.0',
+        'boarddocs.http.contact_email' => 'data@example.com',
+    ]);
+    fakeBoardDocs();
+    BoardDocs()->site('pa/phoe')->committees();
+
+    Http::assertSent(fn ($request) => $request->header('User-Agent') === ['Example/1.0']
+        && $request->header('From') === ['data@example.com']
+    );
 });
 
 it('renders a self-contained meeting PDF with a merged attachment and remapped link', function () {

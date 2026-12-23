@@ -10,6 +10,7 @@ use BoardDocsScraper\Exceptions\BoardDocsException;
 use BoardDocsScraper\Parsing\AgendaParser;
 use BoardDocsScraper\Parsing\CommitteeParser;
 use BoardDocsScraper\Parsing\FileLinkParser;
+use BoardDocsScraper\Support\RequestIdentity;
 use BoardDocsScraper\Support\Urls;
 use Illuminate\Contracts\Cache\Repository as CacheRepository;
 use Illuminate\Http\Client\Factory as HttpFactory;
@@ -237,8 +238,7 @@ class BoardDocsClient
                 'accept' => 'application/json, text/javascript, */*; q=0.01',
                 'accept-language' => 'en-US,en;q=0.9',
                 'x-requested-with' => 'XMLHttpRequest',
-                'user-agent' => $this->config['http']['user_agent'],
-            ]);
+            ] + RequestIdentity::headers($this->config['http']));
 
         if ($this->config['http']['debug'] ?? false) {
             $request->withMiddleware($this->debugMiddleware());
